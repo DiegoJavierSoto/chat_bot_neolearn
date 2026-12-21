@@ -9,6 +9,7 @@ openai = "*"
 dotenv = "*"
 tiktoken = "*"
 transformers = "*"
+torch = "*"
 
 [dev-packages]
 

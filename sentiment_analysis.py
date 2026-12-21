@@ -1,4 +1,5 @@
 import dotenv
+from transformers import pipeline
 import os
 from openai import OpenAI
 
@@ -7,35 +8,53 @@ dotenv.load_dotenv()
 
 class Analyzer:
     def __init__(self):
-        self.llm = OpenAI(
-            api_key=os.getenv('GROQ_API_KEY'),
-            base_url='https://api.groq.com/openai/v1'
-        )
+        self.classifier = pipeline('zero-shot-classification',
+                                   'typeform/distilbert-base-uncased-mnli')
 
         self.messages = [
             {
                 'role': 'system',
                 'content': 'clasifica el sentimiento del texto como positivo, negativo o neutral'
+            },
+            {
+                'role': 'user',
+                'content': 'Me encanta este restaurante!'
+            },
+            {
+                'role': 'assistant',
+                'content': 'sentiment: positive'
+            },
+            {
+                'role': 'user',
+                'content': 'el tiempo de espera fue demasiado'
+            },
+            {
+                'role': 'assistant',
+                'content': 'sentiment: negative'
+            },
+            {
+                'role': 'user',
+                'content': 'tuve una exeriencia promedio, nada especial'
+            },
+            {
+                'role': 'assistant',
+                'content': 'sentiment: neutral'
             }
+
         ]
 
     def sentiment_analysis(self, text):
-        response = self.llm.chat.completions.create(
-            model='openai/gpt-oss-20b',
-            temperature=0.1,
-            messages=[
-                *self.messages,
-                {'role': 'user',
-                 'content': text}
-            ]
-        )
+        labels = ['health', 'sport', 'finance']
 
-        return response.choices[0].message.content
+        result = self.classifier(text, candidate_labels=labels)
+
+        return result
 
 
 def main():
     analyzer = Analyzer()
-    sentiment = analyzer.sentiment_analysis('the movie is perfect')
+    sentiment = analyzer.sentiment_analysis(
+        'fitness activity is good for our body')
     print(sentiment)
 
 
