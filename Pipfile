@@ -11,6 +11,8 @@ tiktoken = "*"
 transformers = "*"
 torch = "*"
 sentence-transformers = "*"
+langchain = "*"
+pypdf = "*"
 
 [dev-packages]
 
